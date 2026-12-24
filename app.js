@@ -1,243 +1,77 @@
-/* Floral Flossy interactions.
-   Timings from docs/ai-help.md (Gemini + ChatGPT + AI Studio). */
-(function () {
-  "use strict";
-  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  /* ---- Layered grass silhouette (SVG blades, 3 depths) ---- */
-  function grassSVG(seed, colors) {
-    var rnd = seed;
-    function rand() { rnd = (rnd * 16807) % 2147483647; return rnd / 2147483647; }
-    var layers = "";
-    colors.forEach(function (color, li) {
-      var base = 200, blades = "";
-      var count = 150 - li * 26, hMin = 55 + li * 38, hMax = 120 + li * 42;
-      for (var i = 0; i < count; i++) {
-        var x = (i / count) * 1440 + rand() * 18 - 9;
-        var h = hMin + rand() * (hMax - hMin);
-        var lean = (rand() - 0.5) * 40, w = 8 + rand() * 9;
-        blades += "M" + x.toFixed(1) + " " + base +
-          " Q" + (x + lean * 0.4).toFixed(1) + " " + (base - h * 0.6).toFixed(1) +
-          " " + (x + lean).toFixed(1) + " " + (base - h).toFixed(1) +
-          " Q" + (x + w * 0.6 + lean * 0.35).toFixed(1) + " " + (base - h * 0.55).toFixed(1) +
-          " " + (x + w).toFixed(1) + " " + base + " Z";
-      }
-      layers += '<g class="layer"><path d="' + blades + '" fill="' + color + '"/></g>';
-    });
-    return '<svg viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">' + layers + "</svg>";
-  }
-  document.querySelectorAll("[data-grass]").forEach(function (el, i) {
-    el.innerHTML = grassSVG(1234 + i * 777, ["#7d9b78", "#2a5942", "#163022"]);
-  });
-
-  /* ---- Preloader: 0→100 in ~1.8s, curtain exit, hero overlaps ---- */
-  var pre = document.getElementById("preloader");
-  var preNum = document.getElementById("preNum");
-  function finishPreload() {
-    document.body.classList.add("loaded");
-    if (pre) {
-      pre.classList.add("done");
-      setTimeout(function () { pre.remove(); }, 950);
-    }
-  }
-  if (reduced || !pre) {
-    if (pre) pre.remove();
-    document.body.classList.add("loaded");
-  } else {
-    var start = null, DUR = 1800;
-    (function tick(ts) {
-      if (!start) start = ts;
-      var p = Math.min((ts - start) / DUR, 1);
-      var eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; /* power2.inOut */
-      preNum.textContent = Math.round(eased * 100);
-      if (p < 1) requestAnimationFrame(tick);
-      else setTimeout(finishPreload, 150);
-    })(performance.now());
-    setTimeout(function () { if (document.body.classList.contains("loaded") === false) finishPreload(); }, 3200); /* hard fallback */
-  }
-
-  /* ---- Toast ---- */
-  var toast = document.getElementById("toast"), toastTimer = null;
-  function showToast(msg) {
-    toast.textContent = msg;
-    toast.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 3200);
-  }
-
-  /* ---- Pot choice ---- */
-  var chosenPot = "Cream";
-  var sheetPot = document.getElementById("sheetPot");
-  document.querySelectorAll(".pot-pill").forEach(function (pill) {
-    pill.addEventListener("click", function () {
-      document.querySelectorAll(".pot-pill").forEach(function (p) { p.classList.remove("is-active"); });
-      pill.classList.add("is-active");
-      chosenPot = pill.getAttribute("data-pot");
-      if (sheetPot) sheetPot.textContent = chosenPot;
-      showToast(chosenPot + " pot chosen");
-    });
-  });
-
-  /* ---- Sliding nav indicator + scrollspy ---- */
-  var nav = document.querySelector(".pill-nav");
-  var indicator = document.querySelector(".nav-indicator");
-  var links = Array.prototype.slice.call(document.querySelectorAll(".nav-link"));
-  function moveIndicator(link) {
-    if (!link || !indicator) return;
-    indicator.style.width = link.offsetWidth + "px";
-    indicator.style.transform = "translateX(" + link.offsetLeft + "px)";
-    links.forEach(function (l) { l.classList.toggle("is-active", l === link); });
-  }
-  function activeLink() { return nav.querySelector(".nav-link.is-active") || links[0]; }
-  links.forEach(function (link) {
-    link.addEventListener("click", function () { moveIndicator(link); });
-  });
-  window.addEventListener("resize", function () { moveIndicator(activeLink()); });
-  setTimeout(function () { moveIndicator(activeLink()); }, 60);
-  if ("IntersectionObserver" in window) {
-    var spy = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var match = links.filter(function (l) { return l.getAttribute("href") === "#" + e.target.id; })[0];
-        if (match) moveIndicator(match);
-      });
-    }, { rootMargin: "-40% 0px -55% 0px" });
-    ["home", "products", "order", "contact"].forEach(function (id) {
-      var s = document.getElementById(id); if (s) spy.observe(s);
-    });
-  }
-
-  /* ---- Scroll reveal (once, real fade) ---- */
-  var reveals = document.querySelectorAll(".reveal");
-  if (reduced || !("IntersectionObserver" in window)) {
-    reveals.forEach(function (el) { el.classList.add("in"); });
-  } else {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-      });
-    }, { threshold: 0.15 });
-    reveals.forEach(function (el) { io.observe(el); });
-  }
-
-  /* ---- Parallax: plants slow, grass fast (rAF, transform only) ---- */
-  var layers = Array.prototype.slice.call(document.querySelectorAll("[data-parallax]"));
-  if (!reduced && layers.length) {
-    var ticking = false;
-    function parallax() {
-      var y = window.scrollY || 0;
-      layers.forEach(function (el) {
-        var f = parseFloat(el.getAttribute("data-parallax")) || 0;
-        var rect = el.parentElement.getBoundingClientRect();
-        var offset = (window.innerHeight - rect.top) * f * 0.35;
-        el.style.translate = "0 " + (-offset).toFixed(1) + "px";
-      });
-      ticking = false;
-    }
-    window.addEventListener("scroll", function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(parallax); }
-    }, { passive: true });
-    parallax();
-  }
-
-  /* ---- Product rail: drag, wheel, arrows ---- */
-  var rail = document.getElementById("rail");
-  if (rail) {
-    var down = false, startX = 0, startScroll = 0, moved = false;
-    rail.addEventListener("pointerdown", function (e) {
-      down = true; moved = false; startX = e.clientX; startScroll = rail.scrollLeft;
-      rail.classList.add("dragging");
-    });
-    window.addEventListener("pointermove", function (e) {
-      if (!down) return;
-      var dx = e.clientX - startX;
-      if (Math.abs(dx) > 4) moved = true;
-      rail.scrollLeft = startScroll - dx;
-    });
-    window.addEventListener("pointerup", function () {
-      down = false; rail.classList.remove("dragging");
-    });
-    rail.addEventListener("click", function (e) {
-      if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
-    }, true);
-    rail.addEventListener("wheel", function (e) {
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-        var max = rail.scrollWidth - rail.clientWidth;
-        var next = rail.scrollLeft + e.deltaY;
-        if (next > 0 && next < max) { e.preventDefault(); rail.scrollLeft = next; }
-      }
-    }, { passive: false });
-    function step(dir) {
-      var card = rail.querySelector(".card");
-      var w = card ? card.offsetWidth + 26 : 360;
-      rail.scrollBy({ left: dir * w, behavior: reduced ? "auto" : "smooth" });
-    }
-    document.getElementById("railPrev").addEventListener("click", function () { step(-1); });
-    document.getElementById("railNext").addEventListener("click", function () { step(1); });
-  }
-
-  /* ---- Buy now (cards) / Ask about it ---- */
-  document.querySelectorAll("[data-buy]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      showToast(btn.getAttribute("data-buy") + " · " + btn.getAttribute("data-price") +
-        " · " + chosenPot + " pot — added");
-    });
-  });
-  document.querySelectorAll("[data-ask]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      showToast("Ask us about light, watering, or the right pot — we reply with care notes.");
-    });
-  });
-
-  /* ---- Monstera overlay: 450ms open / ~300ms close, Esc, backdrop, focus back ---- */
-  var overlay = document.getElementById("overlay");
-  var lastFocus = null, qty = 1;
-  var qtyNum = document.getElementById("qtyNum");
-  function setQty(n) {
-    qty = Math.max(1, Math.min(10, n));
-    qtyNum.textContent = qty;
-  }
-  document.getElementById("qtyMinus").addEventListener("click", function () { setQty(qty - 1); });
-  document.getElementById("qtyPlus").addEventListener("click", function () { setQty(qty + 1); });
-
-  function openOverlay(trigger) {
-    lastFocus = trigger || document.activeElement;
-    overlay.hidden = false;
-    document.body.style.overflow = "hidden";
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () { overlay.classList.add("open"); });
-    });
-    var close = overlay.querySelector(".sheet-close");
-    setTimeout(function () { close.focus(); }, reduced ? 0 : 460);
-  }
-  function closeOverlay() {
-    overlay.classList.add("closing");
-    overlay.classList.remove("open");
-    setTimeout(function () {
-      overlay.hidden = true;
-      overlay.classList.remove("closing");
-      document.body.style.overflow = "";
-      if (lastFocus && lastFocus.focus) lastFocus.focus();
-    }, reduced ? 0 : 300);
-  }
-  document.querySelectorAll("[data-open-monstera]").forEach(function (btn) {
-    btn.addEventListener("click", function () { openOverlay(btn); });
-  });
-  overlay.querySelectorAll("[data-close]").forEach(function (el) {
-    el.addEventListener("click", closeOverlay);
-  });
-  document.addEventListener("keydown", function (e) {
-    if (overlay.hidden) return;
-    if (e.key === "Escape") closeOverlay();
-    if (e.key === "Tab") {
-      var focusables = overlay.querySelectorAll("button");
-      var first = focusables[0], last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    }
-  });
-  document.getElementById("sheetBuy").addEventListener("click", function () {
-    closeOverlay();
-    showToast("Monstera × " + qty + " · " + (1899 * qty) + " · " + chosenPot + " pot — added");
-  });
+/* Floral Flossy Phase 7 — photo meadow, contrast-live.md.
+   Sources (free): meadow Pexels 31961210, calathea Pexels 9860593,
+   banana Pexels 2123482, money plant Pexels 1084199; Unsplash plant
+   photos listed per product below. No live/reference assets copied. */
+(function(){
+"use strict";
+const $=s=>document.querySelector(s), reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const U=id=>`https://images.unsplash.com/${id}?q=80&w=800&auto=format&fit=crop`;
+const PRODUCTS=[
+ {name:"Monstera",price:1899,img:U("photo-1614594975525-e45190c55d0b")},
+ {name:"Ficus Bonsai",price:1499,img:U("photo-1520412099551-62b6bafeb5bb")},
+ {name:"Bird of Paradise",price:2499,img:U("photo-1584589167171-541ce45f1eea")},
+ {name:"Money Plant",price:699,img:"https://images.pexels.com/photos/1084199/pexels-photo-1084199.jpeg?auto=compress&cs=tinysrgb&w=800"},
+ {name:"Enkianthus Tree",price:3299,img:U("photo-1614594895304-fe7116ac3b58")},
+ {name:"Traveller's Palm",price:3999,img:U("photo-1545241047-6083a3684587")},
+ {name:"Snake Plant",price:999,img:U("photo-1611211232932-da3113c5b960")},
+ {name:"Calathea",price:1799,img:"https://images.pexels.com/photos/9860593/pexels-photo-9860593.jpeg?auto=compress&cs=tinysrgb&w=800"}];
+const money=n=>n.toLocaleString("en-US");
+/* marquee */
+$("#marqueeTrack").innerHTML=Array(2).fill(Array(6).fill("<span>BIG LEAFY PLANTS ✿ ALREADY IN THEIR POTS ✿</span>").join("")).join("");
+/* featured 001-003 */
+$("#featGrid").innerHTML=PRODUCTS.slice(0,3).map((p,i)=>
+ `<button class="feat" data-open="${i}"><span class="num">00${i+1}</span><img src="${p.img}" alt="${p.name}"><h3>${p.name}</h3><p>${money(p.price)} · Buy now</p></button>`).join("");
+/* trending rail, 8 cards */
+$("#rail").innerHTML=PRODUCTS.map((p,i)=>
+ `<button class="card" data-open="${i}"><span class="panel"><img src="${p.img}" alt="${p.name}"></span><h3>${p.name}</h3><span class="price">${money(p.price)}</span><span class="buy">Buy now</span></button>`).join("");
+const rail=$("#rail");
+$("#railNext").onclick=()=>rail.scrollBy({left:340,behavior:reduced?"auto":"smooth"});
+$("#railPrev").onclick=()=>rail.scrollBy({left:-340,behavior:reduced?"auto":"smooth"});
+let drag=null;rail.addEventListener("pointerdown",e=>drag={x:e.clientX,s:rail.scrollLeft});
+addEventListener("pointermove",e=>{if(drag)rail.scrollLeft=drag.s-(e.clientX-drag.x)});
+addEventListener("pointerup",()=>drag=null);
+/* overlay, morph-ish FLIP from card */
+let cur=0,qty=1,lastFocus=null;const ov=$("#overlay"),sheet=$("#sheet");
+function fill(){const p=PRODUCTS[cur];$("#ovImg").src=p.img;$("#ovImg").alt=p.name;
+ $("#ovKick").textContent=`Trending · 00${cur+1} / 008`;$("#ovName").textContent=p.name;
+ $("#ovPrice").textContent=money(p.price)+(cur===0?"":" (placeholder)");$("#qtyVal").textContent=qty;}
+function open(i,el){cur=i;qty=1;fill();lastFocus=el||document.activeElement;ov.hidden=false;document.body.style.overflow="hidden";
+ if(el&&!reduced){const r=el.getBoundingClientRect(),s=sheet.getBoundingClientRect();
+  sheet.style.transform=`translate(-50%,-50%) translate(${r.left+r.width/2-(s.left+s.width/2)}px,${r.top+r.height/2-(s.top+s.height/2)}px) scale(${Math.max(.25,r.width/s.width)})`;
+  sheet.style.opacity=".4";requestAnimationFrame(()=>requestAnimationFrame(()=>{sheet.style.transform="translate(-50%,-50%)";sheet.style.opacity="1"}));}
+ $("#ovClose").focus();}
+function close(){ov.hidden=true;document.body.style.overflow="";if(lastFocus)lastFocus.focus();}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)open(+b.dataset.open,b);});
+$("#ovClose").onclick=close;$("#backdrop").onclick=close;
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!ov.hidden)close();});
+$("#qtyPlus").onclick=()=>{qty=Math.min(10,qty+1);fill()};$("#qtyMinus").onclick=()=>{qty=Math.max(1,qty-1);fill()};
+$("#ovNext").onclick=()=>{cur=(cur+1)%PRODUCTS.length;qty=1;fill()};
+$("#ovPrev").onclick=()=>{cur=(cur+PRODUCTS.length-1)%PRODUCTS.length;qty=1;fill()};
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600);}
+$("#ovBuy").onclick=()=>toast(`${PRODUCTS[cur].name} × ${qty} — Buy now (demo)`);
+$("#ovAsk").onclick=()=>toast(`Ask about ${PRODUCTS[cur].name} (demo)`);
+/* manifesto sticky leaf zoom to black */
+const mani=$("#manifesto");
+function onScroll(){const r=mani.getBoundingClientRect(),total=mani.offsetHeight-innerHeight;
+ const p=Math.min(1,Math.max(0,-r.top/Math.max(1,total)));
+ mani.style.setProperty("--zoom",reduced?1:(1+p*1.25).toFixed(3));
+ mani.style.setProperty("--shade",(0.22+p*0.72).toFixed(3));}
+addEventListener("scroll",()=>requestAnimationFrame(onScroll),{passive:true});onScroll();
+/* subtle cursor displacement on PHOTO front meadow only (not fidelity;
+   live showed no bend). Max ~7px, lerped, fine-pointer only. */
+if(!reduced&&matchMedia("(pointer:fine)").matches){let tx=0,cx=0;
+ addEventListener("pointermove",e=>{tx=((e.clientX/innerWidth)-.5)*-14;},{passive:true});
+ (function loop(){cx+=(tx-cx)*.06;$("#meadowFront").style.setProperty("--mx",cx.toFixed(2)+"px");requestAnimationFrame(loop);})();}
+/* preloader: % + drawn blade strip (only drawn grass on site) */
+const pre=$("#preloader"),num=$("#preNum"),cv=$("#preGrass"),ctx=cv.getContext("2d");
+function drawStrip(){cv.width=cv.clientWidth*2;cv.height=240;ctx.clearRect(0,0,cv.width,cv.height);
+ for(let x=0;x<cv.width;x+=7){const h=50+Math.random()*150,lean=(Math.random()-.5)*36;
+  ctx.strokeStyle=["#33552d","#5d7f46","#8fa876"][x%3];ctx.lineWidth=4;ctx.beginPath();
+  ctx.moveTo(x,240);ctx.quadraticCurveTo(x+lean*.4,240-h*.6,x+lean,240-h);ctx.stroke();}}
+drawStrip();
+if(reduced){num.textContent=100;pre.classList.add("done");setTimeout(()=>pre.remove(),100);}
+else{let n=0;const t0=performance.now();
+ (function tick(t){n=Math.min(100,Math.round((t-t0)/16));num.textContent=n;
+  if(n<100)requestAnimationFrame(tick);else{pre.classList.add("done");setTimeout(()=>pre.remove(),900);}})(t0);
+ setTimeout(()=>{if(pre.isConnected){pre.classList.add("done");setTimeout(()=>pre.remove(),900);}},3500);}
 })();

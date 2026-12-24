@@ -37,3 +37,26 @@ Note: phases 2–5 currently live in the same three files, so each push
 commits the current `index.html` / `styles.css` / `app.js` with the phase
 message above, in order. No invented stats/ratings/sections.
 Card prices other than Monstera 1899 are placeholders to confirm.
+
+## Phase 7 — Photo-meadow rebuild (contrast-live.md)
+- Grass is now a free photo meadow (Pexels 31961210: wildflowers, clover,
+  depth of field), two back mounds + front layer occluding pot bases.
+  Drawn canvas blades only in preloader strip; `grass.js` removed.
+  Subtle lerped cursor displacement (±7px) on front photo layer only —
+  live showed no cursor bend, so this is optional feel, not fidelity.
+- Hero cream-pale-lime glow, logo pill left / nav right, italic serif +
+  bold grotesque headline, See the plants, tall plants 52–68vh in meadow.
+- Dark marquee, 3 square white featured cards 001–003 hairlines,
+  manifesto sticky calathea (Pexels 9860593) leaf zoom to black,
+  wild indoors moss/fog, Trending cream rounded-top rail 8 cards with
+  green diagonal panels, overlay morph-ish FLIP + blurred backdrop +
+  annotation pills + qty + Buy/Ask + prev/next + notch,
+  footer Take one home + mint WhatsApp + giant mint wordmark in meadow.
+- Sources: Pexels 31961210/9860593/2123482/1084199; Unsplash
+  photo-1614594975525, 1520412099551, 1584589167171, 1614594895304,
+  1545241047, 1611211232932. No live/reference assets hotlinked/copied.
+- Monstera 1899 kept; other prices placeholders (labelled in overlay).
+- Tested local: node --check OK, HTTP 200, headless 1440/390 screenshots
+  (local-image copy; sandbox Chrome cannot load external photos),
+  DOM test cards 8 / featured 3 / overlay Monstera 1,899 qty/next/close /
+  rail scrollable / no horizontal overflow. Not pushed/deployed.
