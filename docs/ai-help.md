@@ -52,3 +52,24 @@ ChatGPT and Gemini web answers: below.
   cubic(.76,0,.24,1), headline masked .9s, parallax scrub, cards .75s
   stagger.09, hover plant y-10 scale1.04 .45s, overlay .48s.
 - QA 390/768/1280/1440 no h-scroll, reduced motion.
+
+## Claude (free, 2026-12-24) — honest limit
+
+Claude said plain: cannot watch video, did not open LinkedIn link, saw no
+frames, and would not make exact-copy master prompt for Barui design. It gave
+general cursor-grass technique + a different original master prompt (not used
+as design; Keneni wants reference layout).
+
+Grass numbers to use: Canvas 2D individual blades, 3 layers, ~550 blades
+1440px / ~150 at 390px, heights 35-130px, two quadratic curves/blade.
+Spring a''=k(target-a)-c v, k60-130 c7-11 slight overshoot. Cursor radius
+110px, strength (1-d/110)^2, max bend .9rad, bend away, pointer velocity kick.
+Layers: #8FA876 spacing9 h70-130 w5 k60 c7 push.5; #5D7F46 spacing8
+h55-105 w6 k90 c9 push.75; #33552D spacing7 h35-80 w7 k130 c11 push1.
+Wind sin(t*1.3+x*.012+phase*.3)*.07+sin(t*2.7+x*.031+phase)*.025.
+Integrate 1/120 steps, DPR cap2, dt cap50ms, pause offscreen/hidden,
+pointer-events none, touch release/scroll, reduced-motion still.
+Canvas height 160px mobile / 220px >=700px, hero relative overflow hidden,
+content above grass but buttons clickable.
+Check: slow cursor parts grass, fast pass kicks, settles ~2s, swipe scrolls,
+mid phone >=45fps, reduced motion still.
