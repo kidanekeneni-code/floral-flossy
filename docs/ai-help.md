@@ -73,3 +73,14 @@ Canvas height 160px mobile / 220px >=700px, hero relative overflow hidden,
 content above grass but buttons clickable.
 Check: slow cursor parts grass, fast pass kicks, settles ~2s, swipe scrolls,
 mid phone >=45fps, reduced motion still.
+
+## Contrast round 2026-12-24 afternoon
+Keneni: grass works, not real; some sections also not.
+Inspection: flat cartoon spikes 3 colours straight baseline; hero cut-off/
+floating/white box; cards photo boxes/hand/Buy wrap; dark white chair arch,
+grass invisible. Physics/nav/rail/overlay work.
+Gemini: cannot watch LinkedIn video, all video contrast UNVERIFIED. Fix ideas:
+WebGL instanced textured blades or sprite tufts, 1800-3200 desktop blades,
+clumping noise, per-blade gradient #132217->olive->#8aa05a/#b2be73, hue/light
+random, back blur 2.5px, cursor radius180 Gaussian velocity, contact+cast
+shadows, radial light+grain .035, frosted overlay, lerp parallax.
