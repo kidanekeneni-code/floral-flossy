@@ -5,17 +5,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css"></head><body>
 <div id="preloader" aria-hidden="true"><div class="pre-brand">Floral Flossy</div><div class="pre-count"><span id="preNum">0</span>%</div><canvas id="preGrass"></canvas></div>
-<header class="nav"><a class="logo" href="#home">🌿 Floral Flossy</a><nav class="links" aria-label="Main">
-<a href="#home">Home</a><a href="#featured">Products</a><a href="#trending">Trending</a><a href="#order">How to order</a><a href="#contact">Contact</a></nav></header>
+<header class="nav"><a class="logo" href="#home"><span aria-hidden="true">🌿</span> <em>Floral Flossy</em></a><nav class="links" aria-label="Main">
+<a class="active" href="#home">Home</a><a href="#featured">Products</a><a href="#trending">Trending</a><a href="#order">How to order</a><a href="#contact">Contact</a></nav></header>
 <main>
 <section class="hero" id="home">
- <div class="hero-copy"><p class="eyebrow">Already potted · Ready to grow</p>
- <h1><em>Big, leafy</em> <strong>PLANTS,</strong><br><em>already in</em> <strong>THEIR POTS</strong></h1>
- <a class="cta" href="#trending">See the plants ↓</a></div>
+ <div class="hero-copy">
+ <h1><em>Big, leafy plants,</em><br><strong>already in their</strong> <em class="pots">pots</em></h1>
+ <p class="sub">Choose a plant, tap it, and settle the rest with <br>us on WhatsApp.</p>
+ <a class="cta" href="#trending">See the plants</a></div>
  <div class="meadow meadow-back" aria-hidden="true"><i class="mound m-left"></i><i class="mound m-right"></i></div>
- <img class="plant p-left" src="https://images.pexels.com/photos/2123482/pexels-photo-2123482.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Tall potted plant">
- <img class="plant p-centre" src="https://images.unsplash.com/photo-1520412099551-62b6bafeb5bb?q=80&w=800&auto=format&fit=crop" alt="Ficus bonsai in a pot">
- <img class="plant p-right" src="https://images.unsplash.com/photo-1584589167171-541ce45f1eea?q=80&w=900&auto=format&fit=crop" alt="Bird of paradise plant">
+ <span class="pot-shadow sh-left" aria-hidden="true"></span><span class="pot-shadow sh-centre" aria-hidden="true"></span><span class="pot-shadow sh-right" aria-hidden="true"></span>
+ <img class="plant p-left" src="assets/hero-left.png" alt="Tall banana plant in a white ribbed pot">
+ <img class="plant p-centre" src="assets/hero-centre.png" alt="Small bonsai in a shallow terracotta pot">
+ <img class="plant p-right" src="assets/hero-right.png" alt="Tall bird of paradise plant in a beige pot">
  <div class="meadow meadow-front" id="meadowFront" aria-hidden="true"></div>
 </section>
 <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>

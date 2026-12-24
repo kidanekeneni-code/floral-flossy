@@ -60,3 +60,28 @@ Card prices other than Monstera 1899 are placeholders to confirm.
   (local-image copy; sandbox Chrome cannot load external photos),
   DOM test cards 8 / featured 3 / overlay Monstera 1,899 qty/next/close /
   rail scrollable / no horizontal overflow. Not pushed/deployed.
+
+## Phase 8 — Hero beautify to reference screenshot
+- Keneni: original hero much better, ours ugly (faint rectangles,
+  snake/arch). Rebuilt hero only: dark-green logo/nav pills (Home
+  active), centre italic-serif + bold-sans headline with italic
+  "pots", WhatsApp subcopy, dark "See the plants" pill.
+- Clean transparent cutouts made locally from free Pexels photos
+  (no live assets copied): banana Pexels 29012623 left in white
+  ribbed pot (pot recoloured from black), bonsai Pexels 1382195
+  centre in shallow terracotta dish in meadow valley, skybird/
+  bird-of-paradise Pexels 8769027 right tallest in beige pot.
+  Saved as `assets/hero-left.png` / `hero-centre.png` /
+  `hero-right.png` (quantized, ~90KB each). No photo boxes,
+  multiply masks or arch panel; soft pot shadows, front meadow
+  occludes pot bases.
+- Meadow: single masked photo layer (two mounds + valley) +
+  front layer, brighter/saturated, bottom ~third.
+- Tested: node --check OK; headless screenshots 1440x1000 and
+  390x844 inspected (local meadow copy; sandbox cannot load
+  remote Pexels/fonts); DOM test cards 8 / featured 3 / overlay
+  opens, qty/next/close work, mobile nav flex, overflow 0.
+- Honest gaps: right plant darker/narrower than reference,
+  left pot rim still dark, bonsai dish mostly buried in grass,
+  mobile hero crowded, real-phone/fonts unverified.
+  Not pushed/deployed.
