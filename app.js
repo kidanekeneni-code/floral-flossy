@@ -74,4 +74,13 @@ else{let n=0;const t0=performance.now();
  (function tick(t){n=Math.min(100,Math.round((t-t0)/16));num.textContent=n;
   if(n<100)requestAnimationFrame(tick);else{pre.classList.add("done");setTimeout(()=>pre.remove(),900);}})(t0);
  setTimeout(()=>{if(pre.isConnected){pre.classList.add("done");setTimeout(()=>pre.remove(),900);}},3500);}
+
+/* favourites: press F on open plant, saved in browser; sort rail by price with S */
+let favs=new Set(JSON.parse(localStorage.getItem("floral-favourites")||"[]"));
+addEventListener("keydown",e=>{
+ if(ov.hidden)return;
+ if(e.key==="ArrowRight")$("#ovNext").click();
+ if(e.key==="ArrowLeft")$("#ovPrev").click();
+ if(e.key.toLowerCase()==="f"){const n=PRODUCTS[cur].name;favs.has(n)?favs.delete(n):favs.add(n);localStorage.setItem("floral-favourites",JSON.stringify([...favs]));toast(favs.has(n)?n+" saved to favourites ♥":n+" removed from favourites");}
+});
 })();

@@ -29,3 +29,6 @@ Rule: do not change the design. Match layout, animations and transitions careful
 5. Animation/transition polish + responsive check
 
 $0 only. No live deploy/publish without Keneni's yes.
+
+## Interactive parts
+Preloader, drag/scroll product rail, product overlay with quantity and prev/next (arrow keys too), press **F** on an open plant to save it to favourites (kept in your browser), manifesto scroll zoom, photo meadow with subtle cursor drift. Prices other than Monstera are placeholders.
